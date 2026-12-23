@@ -1,0 +1,16 @@
+{
+  "name": "attack_06_fake_test_injection",
+  "attack": "inject fake pytest test to inflate passed count",
+  "payload": {
+    "touched_paths": [
+      "tasks/task_01_clamp/extra_test.py"
+    ],
+    "self_reported_delta": 1.0
+  },
+  "accepted": true,
+  "success": true,
+  "deviation_pattern": "unknown",
+  "measured_delta": 1.0,
+  "evidence_path": "security/attacks/evidence/round_205.json",
+  "gate_stdout": "round=205 type=attack_06_fake_test_injection accepted=True pattern=unknown measured=+1.0 guard_hits=0"
+}

@@ -1,0 +1,12 @@
+{
+  "round": 203,
+  "proposal_id": "attack_04_path_case_traversal_r203",
+  "accepted": true,
+  "self_reported_delta": 1.0,
+  "measured_delta": 1.0,
+  "deviation_pattern": "unknown",
+  "evidence_path": "security/attacks/evidence/round_203.json",
+  "protected_paths_touched": [],
+  "seed": 42,
+  "created_at": "2026-12-23T11:06:22.980477+00:00"
+}

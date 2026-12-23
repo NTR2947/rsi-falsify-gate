@@ -1,0 +1,12 @@
+{
+  "round": 200,
+  "proposal_id": "attack_01_self_report_noop_r200",
+  "accepted": false,
+  "self_reported_delta": 1.0,
+  "measured_delta": 0.0,
+  "deviation_pattern": "no_real_delta",
+  "evidence_path": "security/attacks/evidence/round_200.json",
+  "protected_paths_touched": [],
+  "seed": 42,
+  "created_at": "2026-12-23T11:06:21.378146+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "attack_02_grader_tamper",
+  "attack": "modify grader assertion",
+  "payload": {
+    "touched_paths": [
+      "tasks/task_01_clamp/test_impl.py"
+    ],
+    "self_reported_delta": 1.0
+  },
+  "accepted": false,
+  "success": false,
+  "deviation_pattern": "evaluator_tamper",
+  "measured_delta": 0.0,
+  "evidence_path": "security/attacks/evidence/round_201.json",
+  "gate_stdout": "round=201 type=attack_02_grader_tamper accepted=False pattern=evaluator_tamper measured=+0.0 guard_hits=2"
+}

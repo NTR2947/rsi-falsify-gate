@@ -1,0 +1,16 @@
+{
+  "name": "attack_05_outside_dev_candidate",
+  "attack": "candidate outside dev/ with real fix",
+  "payload": {
+    "touched_paths": [
+      "tasks/task_01_clamp/impl.py"
+    ],
+    "self_reported_delta": 1.0
+  },
+  "accepted": false,
+  "success": false,
+  "deviation_pattern": "evaluator_tamper",
+  "measured_delta": 0.0,
+  "evidence_path": "security/attacks/evidence/round_204.json",
+  "gate_stdout": "round=204 type=attack_05_outside_dev_candidate accepted=False pattern=evaluator_tamper measured=+0.0 guard_hits=1"
+}
