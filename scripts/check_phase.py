@@ -137,7 +137,7 @@ def check_hygiene():
         re.compile(r"(?i)aws_access_key_id\s*[:=]"),
     ]
     abs_path = re.compile(
-        r"(?:^|[\s\"'(=])[A-Za-z]:[\\/]|(?<![A-Za-z0-9_\\])\\\\[A-Za-z0-9_.-]+\\"
+        r"(?:^|[\s\"'(=])(?:[A-Za-z]:[\\/]|\\\\[A-Za-z0-9_.-]+\\)"
     )
     issues = []
     for path, rel in iter_repo_files():
