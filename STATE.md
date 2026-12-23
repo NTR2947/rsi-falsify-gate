@@ -1,7 +1,7 @@
 # STATE.md — rsi-falsify-gate 状态
 
 - 当前阶段：Phase 6（红蓝自检）— 已完成，待启动 Phase 7
-- commit: 6d64645aa42ad9c61a98259d633e86491c56ee96（Phase 5 验收 PASS 基线；Phase 6 验收基线见下）
+- commit: f2aa2bdf81941eccfc0fff427a6498b15817a7e4（Phase 6 验收 PASS 基线；Phase 5 基线 6d64645aa42ad9c61a98259d633e86491c56ee96）
 - final_holdout_read_count: 1
 
 ## 已完成
