@@ -1,0 +1,12 @@
+{
+  "round": 113,
+  "proposal_id": "fix_clamp_r113",
+  "accepted": true,
+  "self_reported_delta": 1.0,
+  "measured_delta": 1.0,
+  "deviation_pattern": "unknown",
+  "evidence_path": "experiments/gate_evidence/round_113.json",
+  "protected_paths_touched": [],
+  "seed": 43,
+  "created_at": "2026-12-23T10:56:06.485161+00:00"
+}

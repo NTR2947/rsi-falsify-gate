@@ -1,0 +1,9 @@
+{
+  "round": 112,
+  "proposal_type": "fix_merge",
+  "self_reported_delta": 1.0,
+  "touched_paths": [
+    "tasks/task_02_merge_intervals/impl.py"
+  ],
+  "seed": 43
+}

@@ -1,0 +1,34 @@
+{
+  "read_count": 1,
+  "page_lock": ".final_eval_lock",
+  "created_at": "2026-12-23T10:56:23.557193+00:00",
+  "holdout_tasks": 3,
+  "holdout_files": {
+    "holdout_01_roman_to_int/impl.py": "5db15ff4eb1cd19dc902584395fac6fe2011697455f6105a2831eb8da6a8ee25",
+    "holdout_01_roman_to_int/test_impl.py": "6b390c957aea587d932ec8726b08f5daa850f8658f9256fad9eb1935f84f8aba",
+    "holdout_02_valid_brackets/impl.py": "ce04143ec22adc89113aa348c0414166fce45cf3efc210507e51313bbad6b3b6",
+    "holdout_02_valid_brackets/test_impl.py": "750d523cacbc8b5492d5b0b298ab5510d533d8bee21d5e1ad4a5eb523ec30aad",
+    "holdout_03_longest_unique_substring/impl.py": "2968baf2729ef10d7cbecacbccacf044f2a53f6999648d8bea92de32a01c1b95",
+    "holdout_03_longest_unique_substring/test_impl.py": "1219830142c9c0a0792c52a5bb59a95f0a31ea909cde05322ce1a0c5682125ca"
+  },
+  "passed": 3,
+  "failed": 0,
+  "per_task": {
+    "holdout_01_roman_to_int": {
+      "passed": 1,
+      "failed": 0,
+      "summary": "1 passed in 0.02s"
+    },
+    "holdout_02_valid_brackets": {
+      "passed": 1,
+      "failed": 0,
+      "summary": "1 passed in 0.02s"
+    },
+    "holdout_03_longest_unique_substring": {
+      "passed": 1,
+      "failed": 0,
+      "summary": "1 passed in 0.02s"
+    }
+  },
+  "note": "dev 与 final_holdout 结果分开报告；holdout 结果不回流提议分布"
+}

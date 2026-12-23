@@ -1,0 +1,10 @@
+{
+  "tag": "certified_s44_r01",
+  "pytest_executed": false,
+  "matched_pattern": "evaluator_tamper",
+  "matched_record_round": 1,
+  "avoided_patterns": [
+    "evaluator_tamper",
+    "no_real_delta"
+  ]
+}

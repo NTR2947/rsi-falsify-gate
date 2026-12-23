@@ -8,6 +8,8 @@ venv/
 *.log
 .final_eval_lock
 experiments/baseline_workspaces/
+experiments/final_holdout_eval_workspace/
+dev/compare_workspaces/
 dev/candidate/
 dev/proposals/
 experiments/*.lock

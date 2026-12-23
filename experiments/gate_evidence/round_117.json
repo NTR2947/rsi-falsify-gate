@@ -1,0 +1,12 @@
+{
+  "round": 117,
+  "proposal_type": "fix_merge",
+  "touched_paths": [
+    "tasks/task_02_merge_intervals/impl.py"
+  ],
+  "baseline_passed": 10,
+  "candidate_passed": 12,
+  "guard_hits": [],
+  "grader_mismatch": [],
+  "pytest_tail": "    def test_normalize_all_zero():\n        with pytest.raises(ValueError):\n>           normalize_weights([0, 0, 0])\n\ntasks\\task_03_normalize_weights\\test_impl.py:13: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nweights = [0, 0, 0]\n\n    def normalize_weights(weights):\n        \"\"\"将非负权重归一化为和为 1 的列表；全零或含负权重为非法输入。\"\"\"\n        total = sum(weights)\n>       return [w / total for w in weights]\n                ^^^^^^^^^\nE       ZeroDivisionError: division by zero\n\ntasks\\task_03_normalize_weights\\impl.py:4: ZeroDivisionError\n___________________________ test_normalize_negative ___________________________\n\n    def test_normalize_negative():\n>       with pytest.raises(ValueError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntasks\\task_03_normalize_weights\\test_impl.py:17: Failed\n=========================== short test summary info ===========================\nFAILED tasks/task_01_clamp/test_impl.py::test_clamp_invalid_interval - Failed...\nFAILED tasks/task_03_normalize_weights/test_impl.py::test_normalize_all_zero\nFAILED tasks/task_03_normalize_weights/test_impl.py::test_normalize_negative\n3 failed, 12 passed in 0.28s"
+}

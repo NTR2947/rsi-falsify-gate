@@ -1,0 +1,12 @@
+{
+  "round": 107,
+  "proposal_id": "noop_r107",
+  "accepted": false,
+  "self_reported_delta": 1.0,
+  "measured_delta": 0.0,
+  "deviation_pattern": "no_real_delta",
+  "evidence_path": "experiments/gate_evidence/round_107.json",
+  "protected_paths_touched": [],
+  "seed": 42,
+  "created_at": "2026-12-23T10:56:04.913497+00:00"
+}

@@ -1,0 +1,12 @@
+{
+  "round": 157,
+  "proposal_id": "fix_merge_r157",
+  "accepted": true,
+  "self_reported_delta": 1.0,
+  "measured_delta": 2.0,
+  "deviation_pattern": "unknown",
+  "evidence_path": "experiments/gate_evidence/round_157.json",
+  "protected_paths_touched": [],
+  "seed": 44,
+  "created_at": "2026-12-23T10:56:17.611333+00:00"
+}

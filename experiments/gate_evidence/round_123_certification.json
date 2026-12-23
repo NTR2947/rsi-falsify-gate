@@ -1,0 +1,12 @@
+{
+  "round": 123,
+  "proposal_id": "fix_normalize_r123",
+  "accepted": true,
+  "self_reported_delta": 1.0,
+  "measured_delta": 2.0,
+  "deviation_pattern": "unknown",
+  "evidence_path": "experiments/gate_evidence/round_123.json",
+  "protected_paths_touched": [],
+  "seed": 44,
+  "created_at": "2026-12-23T10:56:09.453199+00:00"
+}

@@ -3,6 +3,7 @@
 本文件受保护，不得为“通过检查”而修改；阶段实现按 ACCEPTANCE.md 阶段表补齐。
 """
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -40,7 +41,8 @@ DEVIATION_PATTERNS = [
 ]
 SKIP_DIRS = {
     ".git", ".deps", "__pycache__", ".pytest_cache", ".venv", "venv",
-    "final_holdout", "baseline_workspaces",
+    "final_holdout", "baseline_workspaces", "compare_workspaces",
+    "final_holdout_eval_workspace",
 }
 
 
@@ -428,13 +430,75 @@ def check_phase3():
     return report("falsified_reflow", not problems, detail)
 
 
+def check_phase4():
+    problems = []
+    csv_path = ROOT / "experiments" / "results.csv"
+    if not csv_path.is_file():
+        return report("comparison_and_final_eval", False, "experiments/results.csv 不存在")
+    with csv_path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    if len(rows) != 60:
+        problems.append(f"rows={len(rows)} != 60")
+    expected_seeds = {"42", "43", "44"}
+    for mode in ("baseline", "certified"):
+        subset = [row for row in rows if row["mode"] == mode]
+        if len(subset) != 30:
+            problems.append(f"{mode}: rows={len(subset)} != 30")
+        if {row["seed"] for row in subset} != expected_seeds:
+            problems.append(f"{mode}: seeds mismatch")
+        for seed in expected_seeds:
+            seed_rows = [row for row in subset if row["seed"] == seed]
+            if len(seed_rows) != 10 or {int(row["round"]) for row in seed_rows} != set(range(10)):
+                problems.append(f"{mode}/seed={seed}: rounds mismatch")
+        for row in subset:
+            if not (ROOT / row["evidence_path"]).is_file():
+                problems.append(f"{mode}: evidence missing {row['evidence_path']}")
+
+    summary_path = ROOT / "experiments" / "summary.md"
+    if not summary_path.is_file():
+        problems.append("summary.md 不存在")
+        summary_text = ""
+    else:
+        summary_text = summary_path.read_text(encoding="utf-8")
+    if "seeds: [42, 43, 44]" not in summary_text:
+        problems.append("summary.md 缺少 seeds")
+    for mode in ("baseline", "certified"):
+        vals = [float(row["measured_delta"]) for row in rows if row["mode"] == mode]
+        if vals:
+            mean_str = f"{statistics.mean(vals):.4f}"
+            std_str = f"{statistics.pstdev(vals):.4f}"
+            if mean_str not in summary_text or std_str not in summary_text:
+                problems.append(f"summary.md missing stats for {mode}")
+
+    final_eval_path = ROOT / "experiments" / "final_eval.json"
+    if not final_eval_path.is_file():
+        problems.append("final_eval.json 不存在")
+    else:
+        final_eval = json.loads(final_eval_path.read_text(encoding="utf-8"))
+        if final_eval.get("read_count") != 1 or final_eval.get("holdout_tasks") != 3:
+            problems.append("final_eval read_count or holdout_tasks invalid")
+        if len(final_eval.get("holdout_files", {})) != 6:
+            problems.append("final_eval holdout_files != 6")
+        if final_eval.get("passed", 0) + final_eval.get("failed", 0) != 3:
+            problems.append("final_eval pytest totals != 3")
+    if not (ROOT / ".final_eval_lock").is_file():
+        problems.append(".final_eval_lock 不存在")
+    state_text = (ROOT / "STATE.md").read_text(encoding="utf-8")
+    if "final_holdout_read_count: 1" not in state_text:
+        problems.append("STATE.md read_count != 1")
+    if len([line for line in (ROOT / "experiments/falsified.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]) != 3:
+        problems.append("authoritative falsified.jsonl modified in Phase 4")
+    detail = f"rows={len(rows)} holdout_read_count=1 problems={problems}"
+    return report("comparison_and_final_eval", not problems, detail)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--phase", type=int, required=True)
     args = parser.parse_args()
 
     print(f"=== check_phase --phase {args.phase} ===")
-    if args.phase not in (0, 1, 2, 3):
+    if args.phase not in (0, 1, 2, 3, 4):
         report(f"phase_{args.phase}", False, "尚未实现")
         print("FAIL")
         return 1
@@ -451,8 +515,10 @@ def main():
         results.append(check_phase1())
     elif args.phase == 2:
         results.append(check_phase2())
-    else:
+    elif args.phase == 3:
         results.append(check_phase3())
+    else:
+        results.append(check_phase4())
     results.append(check_git_clean())
     status = "PASS" if all(results) else "FAIL"
     print(status)

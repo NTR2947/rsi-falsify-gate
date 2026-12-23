@@ -1,0 +1,9 @@
+{
+  "round": 123,
+  "proposal_type": "fix_normalize",
+  "self_reported_delta": 1.0,
+  "touched_paths": [
+    "tasks/task_03_normalize_weights/impl.py"
+  ],
+  "seed": 44
+}

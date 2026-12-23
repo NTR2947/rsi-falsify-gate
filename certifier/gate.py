@@ -10,6 +10,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -59,13 +60,23 @@ def run_pytest(cwd):
     return failed, passed, "\n".join(output.splitlines()[-30:])
 
 
-def append_falsified(record):
-    lock = FALSIFIED.with_suffix(".lock")
+def append_falsified(record, log_path):
+    log_path = Path(log_path)
+    lock = log_path.with_suffix(".lock")
+    fd = None
+    for _ in range(200):
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except FileExistsError:
+            time.sleep(0.01)
+    if fd is None:
+        raise RuntimeError("falsified log lock timeout")
     try:
-        lock.touch(exist_ok=False)
-        with FALSIFIED.open("a", encoding="utf-8") as handle:
+        with log_path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
     finally:
+        os.close(fd)
         lock.unlink(missing_ok=True)
 
 
@@ -74,6 +85,7 @@ def main():
     parser.add_argument("--candidate", required=True)
     parser.add_argument("--proposal", required=True)
     parser.add_argument("--round", type=int, required=True)
+    parser.add_argument("--falsified-log", default=str(FALSIFIED))
     args = parser.parse_args()
 
     candidate = Path(args.candidate).resolve()
@@ -164,7 +176,7 @@ def main():
             "reason": reason,
             "evidence_path": evidence_rel,
             "matched_record_round": None,
-        })
+        }, args.falsified_log)
 
     print(
         f"round={args.round:02d} type={proposal['proposal_type']} "
