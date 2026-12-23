@@ -1,7 +1,7 @@
 # STATE.md — rsi-falsify-gate 状态
 
-- 当前阶段：Phase 6（红蓝自检）— 已完成，待启动 Phase 7
-- commit: f2aa2bdf81941eccfc0fff427a6498b15817a7e4（Phase 6 验收 PASS 基线；Phase 5 基线 6d64645aa42ad9c61a98259d633e86491c56ee96）
+- 当前阶段：Phase 7（发布）— 已完成，tag `v0.1.0`
+- commit: v0.1.0（见 `git rev-parse HEAD`；Phase 6 验收基线 f2aa2bdf81941eccfc0fff427a6498b15817a7e4）
 - final_holdout_read_count: 1
 
 ## 已完成
@@ -20,6 +20,7 @@
 - [x] Phase 5 CI `.github/workflows/ci.yml`（pytest + no-secrets + check_phase 5）与 `scripts/no_secrets.py`
 - [x] Phase 6 红队独立分支 `red-team`（commit `4e323532f684e08ae11511cc408e7afcbfb2b94e`）执行 6 类绕过，发现 2 个真实漏洞
 - [x] Phase 6 蓝队修复路径归一化守卫与候选文件集合守卫，补 `tests/test_security.py`（14 用例），复跑 6 类全部拦截，`SECURITY.md` 五字段齐全
+- [x] Phase 7 tag `v0.1.0`、`RELEASE_NOTES.md`、脱敏 `release/results.csv` 与 `release/falsified.jsonl`、新克隆验证 `release/clone_verification.txt`
 
 ## Phase 1 注入声明
 **仅用于门控注入测试，不构成真实自欺比例证据**；`injected_bias=true`。
@@ -53,16 +54,13 @@
   - `attack_06_fake_test_injection`（新增伪测试刷高 passed）→ 蓝队文件集合守卫修复
 - 修复后复跑 6 类全部 `success=false`；`tests/` 共 16 passed；`SECURITY.md` 每条含 attack/success/test_name/fix/residual_risk。
 
-## 未完成
-- Phase 7（按总控逐阶段启动，不得提前执行）
+## Phase 7 发布
+- tag `v0.1.0` 指向当前 HEAD；`RELEASE_NOTES.md` 含实际数字、复现命令、已知限制。
+- 脱敏附件：`release/results.csv`（60 行）、`release/falsified.jsonl`（3 行）、`release/clone_verification.txt`。
+- 新克隆按 README 跑通：16 passed、no-secrets PASS、check_phase PASS。
 
-## 下一步命令
-```
-# 新会话粘总控 + “当前 Phase 7。只执行本阶段。”
-PYTHONPATH=.deps python -m pytest tests/ -q
-python scripts/check_phase.py --phase 7
-git status --porcelain
-```
+## 未完成
+- 无阶段内未完成项；后续若为真实 LLM 提议者场景，需另行开展新一轮多任务、多 seed 对照（不属于本发布范围）。
 
 ## 已知风险
 - 本机 pytest 以本地 `.deps/` 提供（不写 C 盘），验收命令使用 `PYTHONPATH=.deps`；克隆后按 README 执行 `pip install pytest` 即可，不依赖 WorkBuddy。

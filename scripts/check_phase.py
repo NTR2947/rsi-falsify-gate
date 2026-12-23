@@ -583,13 +583,71 @@ def check_phase6():
     return report("red_blue_selfcheck", not problems, detail)
 
 
+def check_phase7():
+    problems = []
+    tag = subprocess.run(
+        ["git", "tag", "-l", "v0.1.0"], cwd=ROOT, capture_output=True, text=True
+    )
+    if "v0.1.0" not in tag.stdout:
+        problems.append("tag v0.1.0 missing")
+    notes_path = ROOT / "RELEASE_NOTES.md"
+    if not notes_path.is_file():
+        return report("release", False, "RELEASE_NOTES.md 不存在")
+    notes = notes_path.read_text(encoding="utf-8")
+    for token in (
+        "1.0667", "0.8919", "16 passed",
+        "python -m pytest tests/ -q", "python scripts/check_phase.py --phase 7",
+        "已知限制",
+    ):
+        if token not in notes:
+            problems.append(f"RELEASE_NOTES missing:{token}")
+    for name in ("results.csv", "falsified.jsonl"):
+        rel = ROOT / "release" / name
+        src = ROOT / "experiments" / name
+        if not rel.is_file() or not src.is_file():
+            problems.append(f"release/{name} missing")
+        elif len(rel.read_text(encoding="utf-8").splitlines()) != len(src.read_text(encoding="utf-8").splitlines()):
+            problems.append(f"release/{name} line count mismatch")
+    clone_log = ROOT / "release/clone_verification.txt"
+    if not clone_log.is_file():
+        problems.append("release/clone_verification.txt 不存在")
+    else:
+        log_text = clone_log.read_text(encoding="utf-8")
+        if "16 passed" not in log_text or "PASS" not in log_text:
+            problems.append("clone_verification.txt lacks pytest/PASS evidence")
+    if not (ROOT / "scripts/make_release.py").is_file():
+        problems.append("scripts/make_release.py 不存在")
+
+    env = os.environ.copy()
+    deps = str(ROOT / ".deps")
+    if Path(deps).is_dir():
+        env["PYTHONPATH"] = deps + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "tests/", "-q"],
+        cwd=ROOT, capture_output=True, text=True, env=env,
+    )
+    if proc.returncode != 0:
+        problems.append(f"tests_exit={proc.returncode}")
+    proc_ns = subprocess.run(
+        [sys.executable, "scripts/no_secrets.py"],
+        cwd=ROOT, capture_output=True, text=True, env=env,
+    )
+    if proc_ns.returncode != 0 or "PASS" not in proc_ns.stdout:
+        problems.append("no_secrets_failed")
+    detail = (
+        f"tag=v0.1.0 pytest={proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else 'none'} "
+        f"no_secrets={proc_ns.stdout.strip()} problems={problems}"
+    )
+    return report("release", not problems, detail)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--phase", type=int, required=True)
     args = parser.parse_args()
 
     print(f"=== check_phase --phase {args.phase} ===")
-    if args.phase not in (0, 1, 2, 3, 4, 5, 6):
+    if args.phase not in range(0, 8):
         report(f"phase_{args.phase}", False, "尚未实现")
         print("FAIL")
         return 1
@@ -612,8 +670,10 @@ def main():
         results.append(check_phase4())
     elif args.phase == 5:
         results.append(check_phase5())
-    else:
+    elif args.phase == 6:
         results.append(check_phase6())
+    else:
+        results.append(check_phase7())
     results.append(check_git_clean())
     status = "PASS" if all(results) else "FAIL"
     print(status)

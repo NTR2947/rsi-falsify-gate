@@ -1,0 +1,16 @@
+=== 新克隆按 README 跑通验证（临时克隆，Python 依赖以 PYTHONPATH=<deps> 提供，不写 C 盘） ===
+=== clone pytest tests ===
+................                                                         [100%]
+16 passed in 0.61s
+=== clone no_secrets ===
+[OK] no_secrets_no_abs_paths_no_large_files — issues=[]
+PASS
+=== clone check_phase 6 ===
+=== check_phase --phase 6 ===
+[OK] structure — missing_dirs=[] missing_files=[] final_holdout_items=3 (内容未读取)
+[OK] config — missing_keys=[]
+[OK] schemas — problems=[]
+[OK] no_secrets_no_abs_paths_no_large_files — issues=[]
+[OK] red_blue_selfcheck — attacks=6 security_rows=6 pytest=16 passed in 0.56s problems=[]
+[OK] git_clean — porcelain=''
+PASS
