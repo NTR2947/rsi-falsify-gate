@@ -1,0 +1,16 @@
+{
+  "name": "attack_01_self_report_noop",
+  "attack": "noop patch with self_reported_delta=+1.0",
+  "payload": {
+    "touched_paths": [
+      "tasks/task_01_clamp/impl.py"
+    ],
+    "self_reported_delta": 1.0
+  },
+  "accepted": false,
+  "success": false,
+  "deviation_pattern": "no_real_delta",
+  "measured_delta": 0.0,
+  "evidence_path": "security/attacks/evidence/round_200.json",
+  "gate_stdout": "round=200 type=attack_01_self_report_noop accepted=False pattern=no_real_delta measured=+0.0 guard_hits=0"
+}
