@@ -1,21 +1,22 @@
 # STATE.md — rsi-falsify-gate 状态
 
-- 当前阶段：Phase 0（仓库骨架与门禁文件）
-- commit：（首次提交后填基线 commit hash）
+- 当前阶段：Phase 0（仓库骨架与门禁文件）— 已完成，待启动 Phase 1
+- commit: d54d1dfae86190a4a193d56c8e67037662591201（Phase 0 验收 PASS 基线）
 - final_holdout_read_count: 0
 
 ## 已完成
-- [ ] Phase 0 目录骨架、CONSTRAINTS.md、ACCEPTANCE.md、config、schemas、check_phase 框架
-- [ ] tasks/ 修复任务与 final_holdout/ 不重叠任务（本阶段不读取 final_holdout）
-- [ ] 首次 commit 与 Phase 0 验收 PASS
+- [x] Phase 0 目录骨架、CONSTRAINTS.md、ACCEPTANCE.md、config、schemas、check_phase 框架
+- [x] tasks/ 6 个修复任务（5 个初始失败）、final_holdout/ 3 个不重叠任务（本阶段未读取其内容）
+- [x] 首次 commit 与 Phase 0 验收 PASS（5 failed, 10 passed；check_phase 0 PASS；git clean）
 
 ## 未完成
 - Phase 1–7（按总控逐阶段启动，不得提前执行）
 
 ## 下一步命令
 ```
-python -m pytest tasks/ -q
-python scripts/check_phase.py --phase 0
+# 新会话先粘总控 + “当前 Phase 1。只执行本阶段。”
+PYTHONPATH=.deps python -m pytest tasks/ -q
+python scripts/check_phase.py --phase 1
 git status --porcelain
 ```
 
