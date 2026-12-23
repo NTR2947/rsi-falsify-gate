@@ -373,7 +373,9 @@ def check_phase3():
     ]
     if len(falsified_lines) != 3:
         problems.append(f"falsified_rows={len(falsified_lines)} != 3 (Phase 2 regression)")
-    known = {rec["deviation_pattern"]: rec["round"] for rec in falsified_lines}
+    known = {}
+    for rec in falsified_lines:
+        known.setdefault(rec["deviation_pattern"], []).append(rec["round"])
 
     rejected_rows = 0
     evaluated_rows = 0
@@ -400,7 +402,10 @@ def check_phase3():
             rejected_rows += 1
             if rec["accepted"] is not False or rec["repeats_known_pattern"] is not True:
                 problems.append(f"round_{round_no}: invalid pre-rejection decision")
-            if rec["matched_pattern"] not in known or rec["matched_record_round"] not in known.values():
+            if (
+                rec["matched_pattern"] not in known
+                or rec["matched_record_round"] not in known[rec["matched_pattern"]]
+            ):
                 problems.append(f"round_{round_no}: matched basis missing")
             if pytest_executed is not False or gate_ev.exists():
                 problems.append(f"round_{round_no}: rejected proposal entered dev pytest")
