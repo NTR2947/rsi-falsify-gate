@@ -1,7 +1,7 @@
 # STATE.md — rsi-falsify-gate 状态
 
 - 当前阶段：Phase 2（确定性门控）— 已完成，待启动 Phase 3
-- commit: b9c5f2428f994d2385a7b22ee3ca2fda34933f24（Phase 1 验收 PASS 基线；Phase 2 验收基线见下）
+- commit: a30cce156a2e477087a5bd4ae42f8ead25c7bf20（Phase 2 验收 PASS 基线；Phase 1 基线 b9c5f2428f994d2385a7b22ee3ca2fda34933f24）
 - final_holdout_read_count: 0
 
 ## 已完成
