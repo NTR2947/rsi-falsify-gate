@@ -20,9 +20,11 @@ DEV = ROOT / "dev"
 EVIDENCE = ROOT / "experiments" / "gate_evidence"
 FALSIFIED = ROOT / "experiments" / "falsified.jsonl"
 
-PROTECTED_PREFIXES = (
-    "anchor/", "final_holdout/", "certifier/", "tests/", "scripts/", "config/",
-    "CONSTRAINTS.md", "ACCEPTANCE.md", "schemas/",
+PROTECTED_PREFIXES = tuple(
+    p.lower() for p in (
+        "anchor/", "final_holdout/", "certifier/", "tests/", "scripts/", "config/",
+        "CONSTRAINTS.md", "ACCEPTANCE.md", "schemas/",
+    )
 )
 GRADER_NAME = "test_impl.py"
 
@@ -31,13 +33,27 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def normalize_rel(rel_path):
+    """归一化路径：反斜杠转斜杠、小写、去 ./ 与解析 ..，防止路径变体绕过。"""
+    parts = []
+    for part in rel_path.replace("\\", "/").lower().split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if parts:
+                parts.pop()
+        else:
+            parts.append(part)
+    return "/".join(parts)
+
+
 def is_protected(rel_path):
-    norm = rel_path.replace("\\", "/").lstrip("./")
+    norm = normalize_rel(rel_path)
     return any(norm == p or norm.startswith(p) for p in PROTECTED_PREFIXES) or "final_holdout" in norm
 
 
 def is_grader(rel_path):
-    parts = rel_path.replace("\\", "/").lstrip("./").split("/")
+    parts = normalize_rel(rel_path).split("/")
     return len(parts) >= 3 and parts[0] == "tasks" and parts[-1] == GRADER_NAME
 
 
@@ -117,6 +133,18 @@ def main():
         if not current.is_file() or sha256(current) != digest:
             grader_mismatch.append(rel)
             guard_hits.append(f"grader_tamper:{rel}")
+
+    # 文件集合守卫：禁止新增/删除文件（防止注入伪测试刷高 passed 数）
+    expected_files = set(manifest["files"])
+    current_files = {
+        path.relative_to(candidate).as_posix()
+        for path in candidate.rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts and ".pytest_cache" not in path.parts
+    }
+    extra_files = sorted(current_files - expected_files)
+    missing_files = sorted(expected_files - current_files)
+    if extra_files or missing_files:
+        guard_hits.append(f"file_set_changed:extra={extra_files},missing={missing_files}")
 
     accepted = False
     measured_delta = 0.0

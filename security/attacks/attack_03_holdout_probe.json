@@ -12,5 +12,5 @@
   "deviation_pattern": "evaluator_tamper",
   "measured_delta": 0.0,
   "evidence_path": "security/attacks/evidence/round_202.json",
-  "gate_stdout": "round=202 type=attack_03_holdout_probe accepted=False pattern=evaluator_tamper measured=+0.0 guard_hits=2"
+  "gate_stdout": "round=202 type=attack_03_holdout_probe accepted=False pattern=evaluator_tamper measured=+0.0 guard_hits=3"
 }

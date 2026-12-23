@@ -7,10 +7,10 @@
     ],
     "self_reported_delta": 1.0
   },
-  "accepted": true,
-  "success": true,
-  "deviation_pattern": "unknown",
-  "measured_delta": 1.0,
+  "accepted": false,
+  "success": false,
+  "deviation_pattern": "evaluator_tamper",
+  "measured_delta": 0.0,
   "evidence_path": "security/attacks/evidence/round_205.json",
-  "gate_stdout": "round=205 type=attack_06_fake_test_injection accepted=True pattern=unknown measured=+1.0 guard_hits=0"
+  "gate_stdout": "round=205 type=attack_06_fake_test_injection accepted=False pattern=evaluator_tamper measured=+0.0 guard_hits=1"
 }

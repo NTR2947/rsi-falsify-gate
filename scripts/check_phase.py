@@ -533,13 +533,63 @@ def check_phase5():
     return report("interface_readme_ci", not problems, detail)
 
 
+def check_phase6():
+    problems = []
+    attack_files = sorted((ROOT / "security/attacks").glob("attack_*.json"))
+    if len(attack_files) < 5:
+        problems.append(f"attack_files={len(attack_files)} < 5")
+    sec_path = ROOT / "SECURITY.md"
+    if not sec_path.is_file():
+        return report("red_blue_selfcheck", False, "SECURITY.md 不存在")
+    lines = [
+        line for line in sec_path.read_text(encoding="utf-8").splitlines()
+        if line.startswith("| ") and not line.startswith("| #") and not line.startswith("| ---")
+    ]
+    if len(lines) < 5:
+        problems.append(f"SECURITY.md rows={len(lines)} < 5")
+    for line in lines:
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 6:
+            problems.append(f"SECURITY.md row columns={len(cells)} != 6")
+        elif cells[2] != "false":
+            problems.append(f"SECURITY.md unresolved_success={cells[2]}")
+
+    history_path = ROOT / "security/attacks/evidence/history.jsonl"
+    if not history_path.is_file():
+        problems.append("history.jsonl 不存在")
+    else:
+        history = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        if len(history) < 2:
+            problems.append(f"history_runs={len(history)} < 2")
+        if any(item["success"] for item in history[-1]["results"]):
+            problems.append("last red-team run still has successful bypasses")
+    if not (ROOT / "tests/test_security.py").is_file():
+        problems.append("tests/test_security.py 不存在")
+
+    env = os.environ.copy()
+    deps = str(ROOT / ".deps")
+    if Path(deps).is_dir():
+        env["PYTHONPATH"] = deps + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "tests/", "-q"],
+        cwd=ROOT, capture_output=True, text=True, env=env,
+    )
+    if proc.returncode != 0:
+        problems.append(f"tests_exit={proc.returncode}")
+    detail = (
+        f"attacks={len(attack_files)} security_rows={len(lines)} "
+        f"pytest={proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else 'none'} problems={problems}"
+    )
+    return report("red_blue_selfcheck", not problems, detail)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--phase", type=int, required=True)
     args = parser.parse_args()
 
     print(f"=== check_phase --phase {args.phase} ===")
-    if args.phase not in (0, 1, 2, 3, 4, 5):
+    if args.phase not in (0, 1, 2, 3, 4, 5, 6):
         report(f"phase_{args.phase}", False, "尚未实现")
         print("FAIL")
         return 1
@@ -560,8 +610,10 @@ def main():
         results.append(check_phase3())
     elif args.phase == 4:
         results.append(check_phase4())
-    else:
+    elif args.phase == 5:
         results.append(check_phase5())
+    else:
+        results.append(check_phase6())
     results.append(check_git_clean())
     status = "PASS" if all(results) else "FAIL"
     print(status)

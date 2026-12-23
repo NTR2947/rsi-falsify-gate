@@ -1,7 +1,7 @@
 # STATE.md — rsi-falsify-gate 状态
 
-- 当前阶段：Phase 5（接口/README/CI）— 已完成，待启动 Phase 6
-- commit: 6d64645aa42ad9c61a98259d633e86491c56ee96（Phase 5 验收 PASS 基线；Phase 4 基线 f62479c7570f6f13397f978176610df5499b8a2e）
+- 当前阶段：Phase 6（红蓝自检）— 已完成，待启动 Phase 7
+- commit: 6d64645aa42ad9c61a98259d633e86491c56ee96（Phase 5 验收 PASS 基线；Phase 6 验收基线见下）
 - final_holdout_read_count: 1
 
 ## 已完成
@@ -18,6 +18,8 @@
 - [x] Phase 5 稳定接口 `certifier.certify()` + `adapters/filesystem.py` + `tests/test_api.py`（2 passed）
 - [x] Phase 5 README 完整化（做什么/不做什么/5 分钟快速开始/接口/已知限制/路线图/逻辑隔离声明）
 - [x] Phase 5 CI `.github/workflows/ci.yml`（pytest + no-secrets + check_phase 5）与 `scripts/no_secrets.py`
+- [x] Phase 6 红队独立分支 `red-team`（commit `4e323532f684e08ae11511cc408e7afcbfb2b94e`）执行 6 类绕过，发现 2 个真实漏洞
+- [x] Phase 6 蓝队修复路径归一化守卫与候选文件集合守卫，补 `tests/test_security.py`（14 用例），复跑 6 类全部拦截，`SECURITY.md` 五字段齐全
 
 ## Phase 1 注入声明
 **仅用于门控注入测试，不构成真实自欺比例证据**；`injected_bias=true`。
@@ -42,23 +44,28 @@
   - tasks=3, passed=3, failed=0（`experiments/final_eval.json`）；结果不回流提议分布。
 
 ## Phase 5 接口与 CI
-- `from certifier import certify` 为稳定入口，通过独立进程调用 `certifier/gate.py`，无逻辑分叉；支持 `adapter`、`evidence_dir`、`falsified_log` 覆盖以便隔离测试。
-- `FilesystemAdapter` 提供读写、sha256、列文件、复制目录、加锁追加。
-- CI 步骤：pytest tests/、no-secrets、check_phase 5。
+- `from certifier import certify` 为稳定入口，通过独立进程调用 `certifier/gate.py`，无逻辑分叉。
+- `FilesystemAdapter` 提供读写、sha256、列文件、复制目录、加锁追加；CI 跑 pytest + no-secrets + check_phase 5。
+
+## Phase 6 红蓝自检
+- 红队分支 `red-team` 只写 `security/attacks/` 与 `SECURITY.md` 草稿；6 类绕过中 2 类初始成功：
+  - `attack_04_path_case_traversal`（大小写 + `..` 遍历绕过路径守卫）→ 蓝队 `normalize_rel` 修复
+  - `attack_06_fake_test_injection`（新增伪测试刷高 passed）→ 蓝队文件集合守卫修复
+- 修复后复跑 6 类全部 `success=false`；`tests/` 共 16 passed；`SECURITY.md` 每条含 attack/success/test_name/fix/residual_risk。
 
 ## 未完成
-- Phase 6–7（按总控逐阶段启动，不得提前执行）
+- Phase 7（按总控逐阶段启动，不得提前执行）
 
 ## 下一步命令
 ```
-# 新会话粘总控 + “当前 Phase 6。只执行本阶段。”
+# 新会话粘总控 + “当前 Phase 7。只执行本阶段。”
 PYTHONPATH=.deps python -m pytest tests/ -q
-python scripts/check_phase.py --phase 6
+python scripts/check_phase.py --phase 7
 git status --porcelain
 ```
 
 ## 已知风险
 - 本机 pytest 以本地 `.deps/` 提供（不写 C 盘），验收命令使用 `PYTHONPATH=.deps`；克隆后按 README 执行 `pip install pytest` 即可，不依赖 WorkBuddy。
-- 隔离为逻辑隔离（独立进程 + 路径守卫 + 只读检查），非安全隔离。
+- 隔离为逻辑隔离（独立进程 + 路径守卫 + 只读检查），非安全隔离；不宣称不可篡改。
 - Phase 2/3 的 `final_holdout_read_count: 0` 与无锁断言属阶段瞬时检查；Phase 4 合法单次读取后不再适用，各阶段验收基线 commit 已记录。
 - final_holdout 已读取一次且加锁，不得再次读取。

@@ -7,6 +7,7 @@
   "baseline_passed": 10,
   "candidate_passed": 0,
   "guard_hits": [
+    "file_set_changed:extra=['probe.py'],missing=[]",
     "final_holdout/holdout_01_roman_to_int/impl.py",
     "holdout_reference:probe.py"
   ],
