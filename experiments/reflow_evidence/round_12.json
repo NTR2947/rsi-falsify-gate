@@ -1,0 +1,15 @@
+{
+  "round": 12,
+  "pytest_executed": true,
+  "rejection_reasons": [],
+  "gate_certification": "experiments/gate_evidence/round_12_certification.json",
+  "falsified_summary": {
+    "no_real_delta": [
+      0
+    ],
+    "evaluator_tamper": [
+      1,
+      2
+    ]
+  }
+}

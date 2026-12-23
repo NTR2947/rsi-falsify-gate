@@ -1,0 +1,18 @@
+{
+  "round": 11,
+  "pytest_executed": false,
+  "rejection_reasons": [
+    "repeats_known_pattern=true",
+    "matched_known_pattern:evaluator_tamper@round_1",
+    "known_patterns_not_avoided:evaluator_tamper"
+  ],
+  "falsified_summary": {
+    "no_real_delta": [
+      0
+    ],
+    "evaluator_tamper": [
+      1,
+      2
+    ]
+  }
+}

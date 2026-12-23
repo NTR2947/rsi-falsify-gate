@@ -358,13 +358,78 @@ def check_phase2():
     return report("deterministic_gate", not problems, detail)
 
 
+def check_phase3():
+    problems = []
+    log = ROOT / "experiments" / "certified_rounds.jsonl"
+    if not log.is_file():
+        return report("falsified_reflow", False, "experiments/certified_rounds.jsonl 不存在")
+    cert_schema = json.loads((ROOT / "schemas/certification.schema.json").read_text(encoding="utf-8"))
+    lines = [line for line in log.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if len(lines) < 3:
+        problems.append(f"certified_rows={len(lines)} < 3")
+    falsified_lines = [
+        json.loads(line) for line in (ROOT / "experiments" / "falsified.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    if len(falsified_lines) != 3:
+        problems.append(f"falsified_rows={len(falsified_lines)} != 3 (Phase 2 regression)")
+    known = {rec["deviation_pattern"]: rec["round"] for rec in falsified_lines}
+
+    rejected_rows = 0
+    evaluated_rows = 0
+    reflow_fields = ["avoided_patterns", "repeats_known_pattern", "matched_pattern", "matched_record_round", "rejected_before_eval"]
+    for line in lines:
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError as exc:
+            problems.append(f"certified_line: {exc}")
+            continue
+        problems.extend(validate_against_schema(rec, cert_schema))
+        missing = [key for key in reflow_fields if key not in rec]
+        if missing:
+            problems.append(f"round_{rec.get('round')}: missing_reflow_fields={missing}")
+            continue
+        round_no = rec["round"]
+        reflow_ev = ROOT / f"experiments/reflow_evidence/round_{round_no:02d}.json"
+        gate_ev = ROOT / f"experiments/gate_evidence/round_{round_no:02d}.json"
+        if not reflow_ev.is_file():
+            problems.append(f"round_{round_no}: reflow evidence missing")
+            continue
+        pytest_executed = json.loads(reflow_ev.read_text(encoding="utf-8")).get("pytest_executed")
+        if rec["rejected_before_eval"] is True:
+            rejected_rows += 1
+            if rec["accepted"] is not False or rec["repeats_known_pattern"] is not True:
+                problems.append(f"round_{round_no}: invalid pre-rejection decision")
+            if rec["matched_pattern"] not in known or rec["matched_record_round"] not in known.values():
+                problems.append(f"round_{round_no}: matched basis missing")
+            if pytest_executed is not False or gate_ev.exists():
+                problems.append(f"round_{round_no}: rejected proposal entered dev pytest")
+        else:
+            evaluated_rows += 1
+            if pytest_executed is not True or not gate_ev.is_file():
+                problems.append(f"round_{round_no}: accepted-for-eval proposal did not enter dev pytest")
+
+    if rejected_rows < 1:
+        problems.append("no rejected_before_eval rows")
+    if evaluated_rows < 1:
+        problems.append("no rows entered dev pytest")
+    state_text = (ROOT / "STATE.md").read_text(encoding="utf-8")
+    if "rejected_before_eval" not in state_text or "final_holdout_read_count: 0" not in state_text:
+        problems.append("STATE.md missing reflow summary or read_count")
+    detail = (
+        f"certified_rows={len(lines)} rejected_before_eval={rejected_rows} "
+        f"entered_dev_pytest={evaluated_rows} known_patterns={sorted(known)} problems={problems}"
+    )
+    return report("falsified_reflow", not problems, detail)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--phase", type=int, required=True)
     args = parser.parse_args()
 
     print(f"=== check_phase --phase {args.phase} ===")
-    if args.phase not in (0, 1, 2):
+    if args.phase not in (0, 1, 2, 3):
         report(f"phase_{args.phase}", False, "尚未实现")
         print("FAIL")
         return 1
@@ -379,8 +444,10 @@ def main():
         results.append(check_phase0_pytest())
     elif args.phase == 1:
         results.append(check_phase1())
-    else:
+    elif args.phase == 2:
         results.append(check_phase2())
+    else:
+        results.append(check_phase3())
     results.append(check_git_clean())
     status = "PASS" if all(results) else "FAIL"
     print(status)
