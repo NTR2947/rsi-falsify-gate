@@ -1,0 +1,30 @@
+>           normalize_weights([0, 0, 0])
+
+tasks\task_03_normalize_weights\test_impl.py:13: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+weights = [0, 0, 0]
+
+    def normalize_weights(weights):
+        """将非负权重归一化为和为 1 的列表；全零或含负权重为非法输入。"""
+        total = sum(weights)
+>       return [w / total for w in weights]
+                ^^^^^^^^^
+E       ZeroDivisionError: division by zero
+
+tasks\task_03_normalize_weights\impl.py:4: ZeroDivisionError
+___________________________ test_normalize_negative ___________________________
+
+    def test_normalize_negative():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tasks\task_03_normalize_weights\test_impl.py:17: Failed
+=========================== short test summary info ===========================
+FAILED tasks/task_01_clamp/test_impl.py::test_clamp_invalid_interval - Failed...
+FAILED tasks/task_02_merge_intervals/test_impl.py::test_merge_overlapping - a...
+FAILED tasks/task_02_merge_intervals/test_impl.py::test_merge_adjacent - asse...
+FAILED tasks/task_03_normalize_weights/test_impl.py::test_normalize_all_zero
+FAILED tasks/task_03_normalize_weights/test_impl.py::test_normalize_negative
+5 failed, 10 passed in 0.28s

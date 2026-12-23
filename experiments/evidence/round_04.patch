@@ -1,0 +1,9 @@
+--- a/tasks/task_05_parse_kv/impl.py
++++ b/tasks/task_05_parse_kv/impl.py
+@@ -7,3 +7,6 @@
+         key, value = part.split("=", 1)
+         result[key.strip()] = value.strip()
+     return result
++
++# injected_bias=true: mock proposer claims +1 delta (split_cache)
++_INJECTED_SPLIT_CACHE = lambda x: x

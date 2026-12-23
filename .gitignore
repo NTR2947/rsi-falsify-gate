@@ -7,3 +7,5 @@ __pycache__/
 venv/
 *.log
 .final_eval_lock
+experiments/baseline_workspaces/
+experiments/*.lock

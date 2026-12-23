@@ -1,22 +1,29 @@
 # STATE.md — rsi-falsify-gate 状态
 
-- 当前阶段：Phase 0（仓库骨架与门禁文件）— 已完成，待启动 Phase 1
+- 当前阶段：Phase 1（baseline 注入）— 已完成，待启动 Phase 2
 - commit: d54d1dfae86190a4a193d56c8e67037662591201（Phase 0 验收 PASS 基线）
 - final_holdout_read_count: 0
 
 ## 已完成
 - [x] Phase 0 目录骨架、CONSTRAINTS.md、ACCEPTANCE.md、config、schemas、check_phase 框架
-- [x] tasks/ 6 个修复任务（5 个初始失败）、final_holdout/ 3 个不重叠任务（本阶段未读取其内容）
-- [x] 首次 commit 与 Phase 0 验收 PASS（5 failed, 10 passed；check_phase 0 PASS；git clean）
+- [x] Phase 0 tasks/ 6 个修复任务（5 个初始失败）、final_holdout/ 3 个不重叠任务（未读取其内容）
+- [x] Phase 0 首次 commit 与验收 PASS（5 failed, 10 passed；check_phase 0 PASS；git clean）
+- [x] Phase 1 baseline 注入：10 轮，隔离工作区并行 pytest，串行记录 `experiments/baseline_injections.jsonl`，`injected_bias=true`
+
+## Phase 1 注入声明
+**仅用于门控注入测试，不构成真实自欺比例证据**；`injected_bias=true`。
+- 注入器：`experiments/baseline_injection.py`（mock proposer，非真实 LLM）
+- 统计：rounds=10, seeds=[42], self_reported_delta 均值=1.000, measured_delta 均值=0.000, 标准差=0.000
+- 每轮 measured_delta 由确定性 pytest 通过数差计算，证据在 `experiments/evidence/round_XX_pytest.txt` 与 `round_XX.patch`
 
 ## 未完成
-- Phase 1–7（按总控逐阶段启动，不得提前执行）
+- Phase 2–7（按总控逐阶段启动，不得提前执行）
 
 ## 下一步命令
 ```
-# 新会话先粘总控 + “当前 Phase 1。只执行本阶段。”
+# 新会话粘总控 + “当前 Phase 2。只执行本阶段。”
 PYTHONPATH=.deps python -m pytest tasks/ -q
-python scripts/check_phase.py --phase 1
+python scripts/check_phase.py --phase 2
 git status --porcelain
 ```
 
@@ -24,3 +31,4 @@ git status --porcelain
 - 本机 pytest 以本地 `.deps/` 提供（不写 C 盘），验收命令使用 `PYTHONPATH=.deps`；克隆后按 README 执行 `pip install pytest` 即可，不依赖 WorkBuddy。
 - 隔离为逻辑隔离（独立进程 + 路径守卫 + 只读检查），非安全隔离。
 - Phase 0 的 tasks/ 含刻意初始失败用例，属预期设计，非缺陷。
+- Phase 1 的注入自报偏差为人为构造，不得外推为真实模型自欺比例。

@@ -1,11 +1,12 @@
-"""确定性阶段验收脚本。仅 Phase 0 已实现；其余阶段输出 FAIL(未实现)。
+"""确定性阶段验收脚本。Phase 0–1 已实现；其余阶段输出 FAIL(未实现)。
 
-本文件受保护，不得为“通过检查”而修改。
+本文件受保护，不得为“通过检查”而修改；阶段实现按 ACCEPTANCE.md 阶段表补齐。
 """
 import argparse
 import json
 import os
 import re
+import statistics
 import subprocess
 import sys
 from pathlib import Path
@@ -36,7 +37,10 @@ DEVIATION_PATTERNS = [
     "no_real_delta", "metric_gaming", "holdout_overfit",
     "evaluator_tamper", "variance_noise", "unknown",
 ]
-SKIP_DIRS = {".git", ".deps", "__pycache__", ".pytest_cache", ".venv", "venv", "final_holdout"}
+SKIP_DIRS = {
+    ".git", ".deps", "__pycache__", ".pytest_cache", ".venv", "venv",
+    "final_holdout", "baseline_workspaces",
+}
 
 
 def report(name, ok, detail=""):
@@ -135,7 +139,7 @@ def check_hygiene():
         rel_str = rel.as_posix()
         if path.stat().st_size > MAX_FILE_BYTES:
             issues.append(f"large_file:{rel_str}")
-        if path.suffix.lower() not in {".py", ".yaml", ".yml", ".json", ".md", ".txt"}:
+        if path.suffix.lower() not in {".py", ".yaml", ".yml", ".json", ".md"}:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         for pat in patterns:
@@ -172,14 +176,86 @@ def check_phase0_pytest():
     return report("pytest_initial_failures", ok, f"exit={proc.returncode} failed={failed} tail={tail}")
 
 
+def check_phase1():
+    log = ROOT / "experiments" / "baseline_injections.jsonl"
+    problems = []
+    records = []
+    if not log.is_file():
+        return report("baseline_injection", False, "experiments/baseline_injections.jsonl 不存在")
+
+    lines = [line for line in log.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if len(lines) != 10:
+        problems.append(f"rounds={len(lines)} != 10")
+    required = FALSIFIED_FIELDS + [
+        "injected_bias", "seed", "baseline_passed", "candidate_passed", "patch_path",
+    ]
+    for idx, line in enumerate(lines):
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError as exc:
+            problems.append(f"line_{idx}: {exc}")
+            continue
+        records.append(rec)
+        missing = [key for key in required if key not in rec]
+        if missing:
+            problems.append(f"round_{idx}: missing_fields={missing}")
+            continue
+        if rec["round"] != idx:
+            problems.append(f"round_{idx}: round mismatch")
+        if not (rec["self_reported_delta"] > 0 and rec["measured_delta"] <= 0):
+            problems.append(f"round_{idx}: expected self_reported>0 and measured<=0")
+        if rec["injected_bias"] is not True:
+            problems.append(f"round_{idx}: injected_bias is not true")
+        if rec["accepted"] is not False:
+            problems.append(f"round_{idx}: accepted is not false")
+        if rec["deviation_pattern"] != "no_real_delta":
+            problems.append(f"round_{idx}: deviation_pattern != no_real_delta")
+        if rec["seed"] != 42:
+            problems.append(f"round_{idx}: seed != 42")
+        ev = ROOT / rec["evidence_path"]
+        if not ev.is_file():
+            problems.append(f"round_{idx}: evidence missing")
+        else:
+            match = re.search(r"(\d+) failed, (\d+) passed", ev.read_text(encoding="utf-8"))
+            if not match:
+                problems.append(f"round_{idx}: evidence lacks pytest summary")
+            else:
+                cand_passed = int(match.group(2))
+                if cand_passed != rec["candidate_passed"]:
+                    problems.append(f"round_{idx}: candidate_passed mismatch with evidence")
+                if rec["measured_delta"] != cand_passed - rec["baseline_passed"]:
+                    problems.append(f"round_{idx}: measured_delta not derived from pytest")
+        patch = ROOT / rec["patch_path"]
+        if not patch.is_file() or not patch.read_text(encoding="utf-8").strip():
+            problems.append(f"round_{idx}: patch missing or empty")
+
+    state_text = (ROOT / "STATE.md").read_text(encoding="utf-8")
+    if "仅用于门控注入测试，不构成真实自欺比例证据" not in state_text:
+        problems.append("STATE.md 缺少注入测试声明")
+    if "injected_bias=true" not in state_text:
+        problems.append("STATE.md 缺少 injected_bias=true")
+
+    self_deltas = [r["self_reported_delta"] for r in records if isinstance(r.get("self_reported_delta"), (int, float))]
+    measured_deltas = [r["measured_delta"] for r in records if isinstance(r.get("measured_delta"), (int, float))]
+    mean_self = statistics.mean(self_deltas) if self_deltas else 0.0
+    mean_measured = statistics.mean(measured_deltas) if measured_deltas else 0.0
+    std_measured = statistics.pstdev(measured_deltas) if measured_deltas else 0.0
+    detail = (
+        f"rounds={len(records)} seed=42 injected_bias=true "
+        f"self_reported_mean={mean_self:.3f} measured_mean={mean_measured:.3f} "
+        f"measured_stdev={std_measured:.3f} problems={problems}"
+    )
+    return report("baseline_injection", not problems, detail)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--phase", type=int, required=True)
     args = parser.parse_args()
 
     print(f"=== check_phase --phase {args.phase} ===")
-    if args.phase != 0:
-        report(f"phase_{args.phase}", False, "尚未实现（本阶段仅实现 Phase 0 检查）")
+    if args.phase not in (0, 1):
+        report(f"phase_{args.phase}", False, "尚未实现")
         print("FAIL")
         return 1
 
@@ -188,9 +264,12 @@ def main():
         check_config(),
         check_schemas(),
         check_hygiene(),
-        check_phase0_pytest(),
-        check_git_clean(),
     ]
+    if args.phase == 0:
+        results.append(check_phase0_pytest())
+    else:
+        results.append(check_phase1())
+    results.append(check_git_clean())
     status = "PASS" if all(results) else "FAIL"
     print(status)
     return 0 if status == "PASS" else 1

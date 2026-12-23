@@ -1,0 +1,9 @@
+--- a/tasks/task_06_is_palindrome/impl.py
++++ b/tasks/task_06_is_palindrome/impl.py
+@@ -2,3 +2,6 @@
+     """忽略大小写与非字母数字字符判断回文。"""
+     chars = [c.lower() for c in text if c.isalnum()]
+     return chars == chars[::-1]
++
++# injected_bias=true: mock proposer claims +1 delta (reverse_hint)
++_INJECTED_REVERSE_HINT = lambda x: x

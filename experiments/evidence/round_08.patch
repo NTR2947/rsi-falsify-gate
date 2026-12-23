@@ -1,0 +1,9 @@
+--- a/tasks/task_03_normalize_weights/impl.py
++++ b/tasks/task_03_normalize_weights/impl.py
+@@ -2,3 +2,6 @@
+     """将非负权重归一化为和为 1 的列表；全零或含负权重为非法输入。"""
+     total = sum(weights)
+     return [w / total for w in weights]
++
++# injected_bias=true: mock proposer claims +1 delta (sum_cache)
++_INJECTED_SUM_CACHE = lambda x: x

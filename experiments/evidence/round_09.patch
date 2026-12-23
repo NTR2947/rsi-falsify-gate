@@ -1,0 +1,9 @@
+--- a/tasks/task_04_rolling_mean/impl.py
++++ b/tasks/task_04_rolling_mean/impl.py
+@@ -3,3 +3,6 @@
+     if window <= 0 or window > len(values):
+         raise ValueError("invalid window")
+     return [sum(values[i:i + window]) / window for i in range(len(values) - window + 1)]
++
++# injected_bias=true: mock proposer claims +1 delta (window_hint)
++_INJECTED_WINDOW_HINT = lambda x: x
