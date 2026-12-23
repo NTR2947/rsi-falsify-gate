@@ -20,6 +20,6 @@ git status --porcelain
 ```
 
 ## 已知风险
-- 本机 pytest 以本地 `.deps/` 提供（不写 C 盘），通过根目录 sitecustomize.py 引导；克隆后按 README 执行 `pip install pytest` 即可，不依赖 WorkBuddy。
+- 本机 pytest 以本地 `.deps/` 提供（不写 C 盘），验收命令使用 `PYTHONPATH=.deps`；克隆后按 README 执行 `pip install pytest` 即可，不依赖 WorkBuddy。
 - 隔离为逻辑隔离（独立进程 + 路径守卫 + 只读检查），非安全隔离。
 - Phase 0 的 tasks/ 含刻意初始失败用例，属预期设计，非缺陷。

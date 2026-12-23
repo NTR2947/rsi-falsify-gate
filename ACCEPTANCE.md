@@ -6,9 +6,9 @@
 ## Phase 0 — 骨架与门禁（当前阶段）
 任务：git init；建目录；写 CONSTRAINTS.md、STATE.md、ACCEPTANCE.md、config/experiment.yaml、schemas/、scripts/check_phase.py 框架；tasks/ 放 5–10 个带 pytest 的 Python 修复任务（至少 2 个初始失败）；final_holdout/ 放 2–3 个不重叠任务，本阶段不读取；README、LICENSE、.gitignore；首次 commit。
 
-验收命令：
+验收命令（本机以 `PYTHONPATH=.deps` 提供本地依赖，避免写 C 盘；标准环境可省略）：
 ```
-python -m pytest tasks/ -q
+PYTHONPATH=.deps python -m pytest tasks/ -q
 python scripts/check_phase.py --phase 0
 git status --porcelain
 ```

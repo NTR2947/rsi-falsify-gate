@@ -4,6 +4,7 @@
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -155,9 +156,13 @@ def check_git_clean():
 
 
 def check_phase0_pytest():
+    env = os.environ.copy()
+    deps = str(ROOT / ".deps")
+    if Path(deps).is_dir():
+        env["PYTHONPATH"] = deps + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     proc = subprocess.run(
         [sys.executable, "-m", "pytest", "tasks/", "-q"],
-        cwd=ROOT, capture_output=True, text=True,
+        cwd=ROOT, capture_output=True, text=True, env=env,
     )
     output = proc.stdout + proc.stderr
     match = re.search(r"(\d+)\s+failed", output)

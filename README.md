@@ -13,6 +13,7 @@ python -m pip install pytest
 python -m pytest tasks/ -q       # Phase 0 预期存在刻意初始失败
 python scripts/check_phase.py --phase 0
 ```
+若需避免任何 C 盘写入（如本机环境），可先 `python -m pip install --target .deps pytest`，再用 `PYTHONPATH=.deps python -m pytest tasks/ -q`；`check_phase.py` 会自动包含 `.deps`。
 当前仅实现 Phase 0 骨架与门禁；后续阶段需按 ACCEPTANCE.md 逐阶段启动，不得提前执行。
 
 ## 数据三层
