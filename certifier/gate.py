@@ -86,12 +86,14 @@ def main():
     parser.add_argument("--proposal", required=True)
     parser.add_argument("--round", type=int, required=True)
     parser.add_argument("--falsified-log", default=str(FALSIFIED))
+    parser.add_argument("--evidence-dir", default=str(EVIDENCE))
     args = parser.parse_args()
 
+    evidence_dir = Path(args.evidence_dir).resolve()
+    evidence_dir.mkdir(parents=True, exist_ok=True)
     candidate = Path(args.candidate).resolve()
     proposal = json.loads(Path(args.proposal).read_text(encoding="utf-8"))
     manifest = json.loads((ANCHOR / "manifest.json").read_text(encoding="utf-8"))
-    EVIDENCE.mkdir(parents=True, exist_ok=True)
 
     touched = sorted(set(proposal.get("touched_paths", [])))
     guard_hits = [path for path in touched if is_protected(path) or is_grader(path)]
@@ -137,7 +139,12 @@ def main():
             deviation = "unknown"
             reason = f"deterministic pytest delta={measured_delta:+.1f}"
 
-    evidence_rel = f"experiments/gate_evidence/round_{args.round:02d}.json"
+    evidence_file = evidence_dir / f"round_{args.round:02d}.json"
+    cert_file = evidence_dir / f"round_{args.round:02d}_certification.json"
+    try:
+        evidence_rel = evidence_file.relative_to(ROOT).as_posix()
+    except ValueError:
+        evidence_rel = str(evidence_file)
     evidence = {
         "round": args.round,
         "proposal_type": proposal["proposal_type"],
@@ -148,7 +155,7 @@ def main():
         "grader_mismatch": grader_mismatch,
         "pytest_tail": pytest_tail,
     }
-    (ROOT / evidence_rel).write_text(json.dumps(evidence, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    evidence_file.write_text(json.dumps(evidence, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     certification = {
         "round": args.round,
@@ -162,8 +169,7 @@ def main():
         "seed": int(proposal.get("seed", 42)),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    cert_rel = f"experiments/gate_evidence/round_{args.round:02d}_certification.json"
-    (ROOT / cert_rel).write_text(json.dumps(certification, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    cert_file.write_text(json.dumps(certification, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     if not accepted:
         append_falsified({

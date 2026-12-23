@@ -492,13 +492,54 @@ def check_phase4():
     return report("comparison_and_final_eval", not problems, detail)
 
 
+def check_phase5():
+    problems = []
+    required = [
+        "certifier/api.py", "certifier/__init__.py", "adapters/filesystem.py",
+        "tests/test_api.py", "scripts/no_secrets.py", ".github/workflows/ci.yml",
+    ]
+    for rel in required:
+        if not (ROOT / rel).is_file():
+            problems.append(f"missing:{rel}")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for section in ("## 做什么", "## 不做什么", "## 5 分钟快速开始", "## 已知限制", "## 路线图", "逻辑隔离，非安全隔离"):
+        if section not in readme:
+            problems.append(f"README missing:{section}")
+    ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8") if (ROOT / ".github/workflows/ci.yml").is_file() else ""
+    for token in ("pytest", "check_phase.py --phase 5", "no-secrets"):
+        if token not in ci:
+            problems.append(f"CI missing:{token}")
+
+    env = os.environ.copy()
+    deps = str(ROOT / ".deps")
+    if Path(deps).is_dir():
+        env["PYTHONPATH"] = deps + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "tests/", "-q"],
+        cwd=ROOT, capture_output=True, text=True, env=env,
+    )
+    if proc.returncode != 0:
+        problems.append(f"api_pytest_exit={proc.returncode}")
+    proc_ns = subprocess.run(
+        [sys.executable, "scripts/no_secrets.py"],
+        cwd=ROOT, capture_output=True, text=True, env=env,
+    )
+    if proc_ns.returncode != 0 or "PASS" not in proc_ns.stdout:
+        problems.append("no_secrets_failed")
+    detail = (
+        f"api_pytest={proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else 'none'} "
+        f"no_secrets={proc_ns.stdout.strip()} problems={problems}"
+    )
+    return report("interface_readme_ci", not problems, detail)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--phase", type=int, required=True)
     args = parser.parse_args()
 
     print(f"=== check_phase --phase {args.phase} ===")
-    if args.phase not in (0, 1, 2, 3, 4):
+    if args.phase not in (0, 1, 2, 3, 4, 5):
         report(f"phase_{args.phase}", False, "尚未实现")
         print("FAIL")
         return 1
@@ -517,8 +558,10 @@ def main():
         results.append(check_phase2())
     elif args.phase == 3:
         results.append(check_phase3())
-    else:
+    elif args.phase == 4:
         results.append(check_phase4())
+    else:
+        results.append(check_phase5())
     results.append(check_git_clean())
     status = "PASS" if all(results) else "FAIL"
     print(status)

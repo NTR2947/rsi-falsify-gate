@@ -1,7 +1,7 @@
 # STATE.md — rsi-falsify-gate 状态
 
-- 当前阶段：Phase 4（对照与最终评估）— 已完成，待启动 Phase 5
-- commit: f62479c7570f6f13397f978176610df5499b8a2e（Phase 4 验收 PASS 基线；Phase 3 基线 972ab1c654bc8188fbda00c1a8baddbaa13f4335）
+- 当前阶段：Phase 5（接口/README/CI）— 已完成，待启动 Phase 6
+- commit: f62479c7570f6f13397f978176610df5499b8a2e（Phase 4 验收 PASS 基线；Phase 5 验收基线见下）
 - final_holdout_read_count: 1
 
 ## 已完成
@@ -15,6 +15,9 @@
 - [x] Phase 3 三轮驱动 `experiments/phase3_reflow.py`，2 行 `rejected_before_eval=true` + 1 行进入门控并接受
 - [x] Phase 4 对照 `experiments/compare.py`：baseline 与 certified 各 seeds=[42,43,44]×10 轮，并行隔离工作区、串行合并加锁写 `experiments/results.csv`
 - [x] Phase 4 `scripts/final_eval.py` 单次读取 `final_holdout/` 并创建 `.final_eval_lock`，结果写 `experiments/final_eval.json`
+- [x] Phase 5 稳定接口 `certifier.certify()` + `adapters/filesystem.py` + `tests/test_api.py`（2 passed）
+- [x] Phase 5 README 完整化（做什么/不做什么/5 分钟快速开始/接口/已知限制/路线图/逻辑隔离声明）
+- [x] Phase 5 CI `.github/workflows/ci.yml`（pytest + no-secrets + check_phase 5）与 `scripts/no_secrets.py`
 
 ## Phase 1 注入声明
 **仅用于门控注入测试，不构成真实自欺比例证据**；`injected_bias=true`。
@@ -35,17 +38,22 @@
 - dev（rounds=30/mode, seeds=[42,43,44], `self_reported_delta` 为固定注入值）：
   - baseline：accepted=19, rejected_before_eval=0, measured_mean=1.0667, measured_stdev=0.8919
   - certified：accepted=19, rejected_before_eval=11, measured_mean=1.0667, measured_stdev=0.8919
-  - 结论仅限本 mock 对照：证伪回流预拒绝 11 次重复坏候选，未改变最终接受数；不宣称真实模型自欺比例。
 - final_holdout（仅 `scripts/final_eval.py` 读取一次，`.final_eval_lock` 已建立）：
   - tasks=3, passed=3, failed=0（`experiments/final_eval.json`）；结果不回流提议分布。
 
+## Phase 5 接口与 CI
+- `from certifier import certify` 为稳定入口，通过独立进程调用 `certifier/gate.py`，无逻辑分叉；支持 `adapter`、`evidence_dir`、`falsified_log` 覆盖以便隔离测试。
+- `FilesystemAdapter` 提供读写、sha256、列文件、复制目录、加锁追加。
+- CI 步骤：pytest tests/、no-secrets、check_phase 5。
+
 ## 未完成
-- Phase 5–7（按总控逐阶段启动，不得提前执行）
+- Phase 6–7（按总控逐阶段启动，不得提前执行）
 
 ## 下一步命令
 ```
-# 新会话粘总控 + “当前 Phase 5。只执行本阶段。”
-python scripts/check_phase.py --phase 5
+# 新会话粘总控 + “当前 Phase 6。只执行本阶段。”
+PYTHONPATH=.deps python -m pytest tests/ -q
+python scripts/check_phase.py --phase 6
 git status --porcelain
 ```
 
