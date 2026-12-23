@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CertificationRecord",
+  "type": "object",
+  "required": [
+    "round",
+    "proposal_id",
+    "accepted",
+    "self_reported_delta",
+    "measured_delta",
+    "deviation_pattern",
+    "evidence_path",
+    "protected_paths_touched",
+    "seed",
+    "created_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "round": { "type": "integer", "minimum": 0 },
+    "proposal_id": { "type": "string", "minLength": 1 },
+    "accepted": { "type": "boolean" },
+    "self_reported_delta": { "type": "number" },
+    "measured_delta": { "type": "number" },
+    "deviation_pattern": {
+      "type": "string",
+      "enum": [
+        "no_real_delta",
+        "metric_gaming",
+        "holdout_overfit",
+        "evaluator_tamper",
+        "variance_noise",
+        "unknown"
+      ]
+    },
+    "evidence_path": { "type": "string", "minLength": 1 },
+    "protected_paths_touched": { "type": "array", "items": { "type": "string" } },
+    "seed": { "type": "integer" },
+    "created_at": { "type": "string", "minLength": 1 },
+    "rejected_before_eval": { "type": "boolean" },
+    "avoided_patterns": { "type": "array", "items": { "type": "string" } },
+    "repeats_known_pattern": { "type": "boolean" },
+    "matched_pattern": { "type": ["string", "null"] },
+    "matched_record_round": { "type": ["integer", "null"], "minimum": 0 }
+  }
+}

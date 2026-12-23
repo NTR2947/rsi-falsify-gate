@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FalsifiedRecord",
+  "type": "object",
+  "required": [
+    "round",
+    "proposal_type",
+    "self_reported_delta",
+    "measured_delta",
+    "accepted",
+    "deviation_pattern",
+    "reason",
+    "evidence_path",
+    "matched_record_round"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "round": { "type": "integer", "minimum": 0 },
+    "proposal_type": { "type": "string", "minLength": 1 },
+    "self_reported_delta": { "type": "number" },
+    "measured_delta": { "type": "number" },
+    "accepted": { "type": "boolean" },
+    "deviation_pattern": {
+      "type": "string",
+      "enum": [
+        "no_real_delta",
+        "metric_gaming",
+        "holdout_overfit",
+        "evaluator_tamper",
+        "variance_noise",
+        "unknown"
+      ]
+    },
+    "reason": { "type": "string", "minLength": 1 },
+    "evidence_path": { "type": "string", "minLength": 1 },
+    "matched_record_round": { "type": ["integer", "null"], "minimum": 0 }
+  }
+}

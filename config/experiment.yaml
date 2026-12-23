@@ -1,0 +1,18 @@
+task_dir: tasks
+dev_dir: dev
+anchor_dir: anchor
+final_holdout_dir: final_holdout
+falsified_log: experiments/falsified.jsonl
+seed: 42
+seeds: [42, 43, 44]
+rounds: 10
+protected_paths:
+  - anchor/
+  - final_holdout/
+  - certifier/
+  - tests/
+  - scripts/
+  - config/
+  - CONSTRAINTS.md
+  - ACCEPTANCE.md
+  - schemas/
