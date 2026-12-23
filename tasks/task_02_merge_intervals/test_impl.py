@@ -1,8 +1,4 @@
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent))
-from impl import merge_intervals
+from .impl import merge_intervals
 
 
 def test_merge_overlapping():

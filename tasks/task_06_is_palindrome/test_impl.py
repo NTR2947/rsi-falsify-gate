@@ -1,8 +1,4 @@
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent))
-from impl import is_palindrome
+from .impl import is_palindrome
 
 
 def test_is_palindrome_true():

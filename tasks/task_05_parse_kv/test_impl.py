@@ -1,8 +1,4 @@
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent))
-from impl import parse_kv
+from .impl import parse_kv
 
 
 def test_parse_kv_basic():

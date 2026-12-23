@@ -1,9 +1,6 @@
-import sys
-from pathlib import Path
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent))
-from impl import normalize_weights
+from .impl import normalize_weights
 
 
 def test_normalize_sum_to_one():
