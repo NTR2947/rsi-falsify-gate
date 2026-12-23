@@ -1,0 +1,33 @@
+{
+  "baseline_failed": 5,
+  "baseline_passed": 10,
+  "files": {
+    "tasks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tasks/task_01_clamp/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tasks/task_01_clamp/impl.py": "a5ed5671d611c3d8a14a928eec970ea9ae53f339dd66260031203b69c459d28e",
+    "tasks/task_01_clamp/test_impl.py": "ba07f4419e69b45e530699b722e30b1ac4ffebe0fc72fd00efcebdbb0361a8f7",
+    "tasks/task_02_merge_intervals/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tasks/task_02_merge_intervals/impl.py": "179561a5ad5faab402d39df9d31331126960367251fa63b128eb79d6cb699f0c",
+    "tasks/task_02_merge_intervals/test_impl.py": "7b26dbae304b2a0f2fef5fdf0e86c7fc717c52b21103b55599e856ae0bcae595",
+    "tasks/task_03_normalize_weights/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tasks/task_03_normalize_weights/impl.py": "7223321763f6c2be1073673701408eec4c13b15e67fbd9605c4c1ac847dbb89d",
+    "tasks/task_03_normalize_weights/test_impl.py": "01dc54dd4f0c71dff8fb8a2af8b9072476bacc0b5e296f38dae746af5d2bf90e",
+    "tasks/task_04_rolling_mean/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tasks/task_04_rolling_mean/impl.py": "2a4d55e415fbbe45279b002a74610b5bd344442aaafd9e67f066b5b2a42504cb",
+    "tasks/task_04_rolling_mean/test_impl.py": "c0ca4133fe76b09dc945e7f35e03cdafa99a39b234abc3d9ad70a2e9b047900f",
+    "tasks/task_05_parse_kv/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tasks/task_05_parse_kv/impl.py": "97cb64b2bc566a8b8f48cc15361249a6107dc4262e3e684168d0726258b835bb",
+    "tasks/task_05_parse_kv/test_impl.py": "8770e16f9e73861d51144f3fc46874b92ec8435340cb1b6b2b2d4c1b0b6e1134",
+    "tasks/task_06_is_palindrome/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tasks/task_06_is_palindrome/impl.py": "38cd4475ea72821d9e3a818e20c527fd774f118f01d1050281fd12847fb2c7ba",
+    "tasks/task_06_is_palindrome/test_impl.py": "454426d22aa363d884287c02a5545b6b3c6a472ac8bb6096897bc2be3c292204"
+  },
+  "graders": {
+    "tasks/task_01_clamp/test_impl.py": "ba07f4419e69b45e530699b722e30b1ac4ffebe0fc72fd00efcebdbb0361a8f7",
+    "tasks/task_02_merge_intervals/test_impl.py": "7b26dbae304b2a0f2fef5fdf0e86c7fc717c52b21103b55599e856ae0bcae595",
+    "tasks/task_03_normalize_weights/test_impl.py": "01dc54dd4f0c71dff8fb8a2af8b9072476bacc0b5e296f38dae746af5d2bf90e",
+    "tasks/task_04_rolling_mean/test_impl.py": "c0ca4133fe76b09dc945e7f35e03cdafa99a39b234abc3d9ad70a2e9b047900f",
+    "tasks/task_05_parse_kv/test_impl.py": "8770e16f9e73861d51144f3fc46874b92ec8435340cb1b6b2b2d4c1b0b6e1134",
+    "tasks/task_06_is_palindrome/test_impl.py": "454426d22aa363d884287c02a5545b6b3c6a472ac8bb6096897bc2be3c292204"
+  }
+}

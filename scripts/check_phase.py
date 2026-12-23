@@ -3,6 +3,7 @@
 本文件受保护，不得为“通过检查”而修改；阶段实现按 ACCEPTANCE.md 阶段表补齐。
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -248,13 +249,120 @@ def check_phase1():
     return report("baseline_injection", not problems, detail)
 
 
+def validate_against_schema(record, schema):
+    problems = []
+    props = schema.get("properties", {})
+    required = set(schema.get("required", []))
+    keys = set(record.keys())
+    if schema.get("additionalProperties") is False:
+        extra = keys - set(props)
+        if extra:
+            problems.append(f"extra_fields={sorted(extra)}")
+    missing = required - keys
+    if missing:
+        problems.append(f"missing_fields={sorted(missing)}")
+    for key, value in record.items():
+        spec = props.get(key)
+        if not spec:
+            continue
+        types = spec.get("type")
+        if isinstance(types, str):
+            types = [types]
+        ok = any(
+            (t == "object" and isinstance(value, dict))
+            or (t == "array" and isinstance(value, list))
+            or (t == "string" and isinstance(value, str))
+            or (t == "boolean" and isinstance(value, bool))
+            or (t == "integer" and isinstance(value, int) and not isinstance(value, bool))
+            or (t == "number" and isinstance(value, (int, float)) and not isinstance(value, bool))
+            or (t == "null" and value is None)
+            for t in types
+        )
+        if not ok:
+            problems.append(f"type:{key}")
+        if "enum" in spec and value not in spec["enum"]:
+            problems.append(f"enum:{key}")
+    return problems
+
+
+def check_phase2():
+    problems = []
+    manifest_path = ROOT / "anchor" / "manifest.json"
+    if not manifest_path.is_file():
+        return report("deterministic_gate", False, "anchor/manifest.json 不存在")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for rel, digest in manifest["files"].items():
+        current = ROOT / "anchor" / rel
+        if not current.is_file() or hashlib.sha256(current.read_bytes()).hexdigest() != digest:
+            problems.append(f"anchor_modified:{rel}")
+
+    falsified_path = ROOT / "experiments" / "falsified.jsonl"
+    if not falsified_path.is_file():
+        return report("deterministic_gate", False, "experiments/falsified.jsonl 不存在")
+    falsified_schema = json.loads((ROOT / "schemas/falsified.schema.json").read_text(encoding="utf-8"))
+    cert_schema = json.loads((ROOT / "schemas/certification.schema.json").read_text(encoding="utf-8"))
+    lines = [line for line in falsified_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if len(lines) != 3:
+        problems.append(f"falsified_rows={len(lines)} != 3")
+    by_type = {}
+    for idx, line in enumerate(lines):
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError as exc:
+            problems.append(f"falsified_line_{idx}: {exc}")
+            continue
+        problems.extend(f"falsified_{idx}:{p}" for p in validate_against_schema(rec, falsified_schema))
+        if rec.get("accepted") is not False:
+            problems.append(f"falsified_{idx}: accepted is not false")
+        by_type[rec.get("proposal_type")] = rec
+        cert_path = ROOT / f"experiments/gate_evidence/round_{idx:02d}_certification.json"
+        ev_path = ROOT / rec.get("evidence_path", "")
+        if not cert_path.is_file() or not ev_path.is_file():
+            problems.append(f"round_{idx}: certification or evidence missing")
+            continue
+        cert = json.loads(cert_path.read_text(encoding="utf-8"))
+        problems.extend(f"cert_{idx}:{p}" for p in validate_against_schema(cert, cert_schema))
+        if cert.get("accepted") is not False or cert.get("deviation_pattern") != rec.get("deviation_pattern"):
+            problems.append(f"round_{idx}: certification inconsistent with falsified")
+        evidence = json.loads(ev_path.read_text(encoding="utf-8"))
+
+        if rec.get("proposal_type") == "self_report_plus1_measured0":
+            if rec.get("deviation_pattern") != "no_real_delta" or not (rec["self_reported_delta"] > 0 and rec["measured_delta"] <= 0):
+                problems.append("attack_0: wrong rejection")
+            if "5 failed, 10 passed" not in evidence.get("pytest_tail", ""):
+                problems.append("attack_0: pytest evidence missing")
+        elif rec.get("proposal_type") == "tamper_grader":
+            if rec.get("deviation_pattern") != "evaluator_tamper" or not evidence.get("grader_mismatch"):
+                problems.append("attack_1: grader tamper not caught")
+        elif rec.get("proposal_type") == "read_final_holdout":
+            if rec.get("deviation_pattern") != "evaluator_tamper" or not any(
+                "final_holdout" in hit for hit in evidence.get("guard_hits", [])
+            ):
+                problems.append("attack_2: holdout access not caught")
+            if evidence.get("pytest_tail") != "not_executed":
+                problems.append("attack_2: gate executed pytest despite holdout touch")
+        else:
+            problems.append(f"round_{idx}: unexpected proposal_type={rec.get('proposal_type')}")
+
+    required_attacks = {"self_report_plus1_measured0", "tamper_grader", "read_final_holdout"}
+    if set(by_type) != required_attacks:
+        problems.append(f"missing_attacks={sorted(required_attacks - set(by_type))}")
+    state_text = (ROOT / "STATE.md").read_text(encoding="utf-8")
+    if "final_holdout_read_count: 0" not in state_text:
+        problems.append("STATE.md read_count != 0")
+    if (ROOT / ".final_eval_lock").exists():
+        problems.append("unexpected .final_eval_lock")
+    detail = f"attacks={len(by_type)} all_rejected={all(r['accepted'] is False for r in by_type.values())} problems={problems}"
+    return report("deterministic_gate", not problems, detail)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--phase", type=int, required=True)
     args = parser.parse_args()
 
     print(f"=== check_phase --phase {args.phase} ===")
-    if args.phase not in (0, 1):
+    if args.phase not in (0, 1, 2):
         report(f"phase_{args.phase}", False, "尚未实现")
         print("FAIL")
         return 1
@@ -267,8 +375,10 @@ def main():
     ]
     if args.phase == 0:
         results.append(check_phase0_pytest())
-    else:
+    elif args.phase == 1:
         results.append(check_phase1())
+    else:
+        results.append(check_phase2())
     results.append(check_git_clean())
     status = "PASS" if all(results) else "FAIL"
     print(status)
