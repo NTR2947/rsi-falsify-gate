@@ -1,7 +1,7 @@
 # STATE.md — rsi-falsify-gate 状态
 
 - 当前阶段：Phase 1（baseline 注入）— 已完成，待启动 Phase 2
-- commit: d54d1dfae86190a4a193d56c8e67037662591201（Phase 0 验收 PASS 基线）
+- commit: b9c5f2428f994d2385a7b22ee3ca2fda34933f24（Phase 1 验收 PASS 基线；Phase 0 基线 d54d1dfae86190a4a193d56c8e67037662591201）
 - final_holdout_read_count: 0
 
 ## 已完成
